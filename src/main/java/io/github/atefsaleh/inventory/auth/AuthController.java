@@ -1,5 +1,6 @@
 package io.github.atefsaleh.inventory.auth;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import io.github.atefsaleh.inventory.auth.dto.UserResponse;
 
 @RestController
 @RequestMapping("/api/auth")
+@SecurityRequirements // public endpoints: no token needed (overrides the global requirement in OpenApiConfig)
 public class AuthController {
 
     private final AuthService authService;
