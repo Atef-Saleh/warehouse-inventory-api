@@ -14,6 +14,12 @@ spring:
     # Do not keep the DB session open during view rendering (avoids lazy-loading surprises).
     open-in-view: false
 
+  data:
+    web:
+      pageable:
+        # ?size=100000 would load a huge page into memory; cap it.
+        max-page-size: 100
+
   flyway:
     enabled: true
     locations: classpath:db/migration
