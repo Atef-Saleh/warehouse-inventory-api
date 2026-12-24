@@ -1,0 +1,6 @@
+# Test-only settings. The database comes from Testcontainers (@ServiceConnection).
+app:
+  jwt:
+    # TEST-ONLY key (base64 of 32 bytes). Never use it outside tests.
+    secret: dGVzdC1vbmx5LWp3dC1zZWNyZXQtMzItYnl0ZXMhISE=
+    expiration: 15m
