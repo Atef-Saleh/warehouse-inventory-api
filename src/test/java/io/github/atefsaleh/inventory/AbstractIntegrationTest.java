@@ -66,6 +66,23 @@ public abstract class AbstractIntegrationTest {
         return ((Number) JsonPath.read(body, "$.id")).longValue();
     }
 
+    /** Creates a product (price 10.00, min quantity 5) and returns its ID. */
+    protected long createProduct(String token, long warehouseId, String sku) throws Exception {
+        String body = mockMvc.perform(post("/api/warehouses/{wid}/products", warehouseId)
+                        .header(HttpHeaders.AUTHORIZATION, token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(productJson(sku, "Product " + sku, "TOOLS", 5, "10.00")))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(body, "$.id")).longValue();
+    }
+
+    protected static String productJson(String sku, String name, String category, int minQuantity, String unitPrice) {
+        return """
+                {"sku": "%s", "name": "%s", "category": "%s", "minQuantity": %d, "unitPrice": %s}
+                """.formatted(sku, name, category, minQuantity, unitPrice);
+    }
+
     /** Registers a brand-new user and returns a valid "Bearer ..." header value. */
     protected String newUserToken() throws Exception {
         String email = uniqueEmail();
