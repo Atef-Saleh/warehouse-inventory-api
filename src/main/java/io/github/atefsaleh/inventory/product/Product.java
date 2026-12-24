@@ -18,6 +18,7 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
+import io.github.atefsaleh.inventory.common.exception.ConflictException;
 import io.github.atefsaleh.inventory.warehouse.Warehouse;
 
 @Entity
@@ -99,6 +100,23 @@ public class Product {
         this.category = category;
         this.minQuantity = minQuantity;
         this.unitPrice = unitPrice;
+    }
+
+    /**
+     * The stock rule, kept on the entity so it cannot be bypassed: stock never goes below zero.
+     * Concurrent changes to the same product are caught by @Version when the transaction flushes.
+     *
+     * @param delta positive for stock coming in, negative for stock going out
+     */
+    public void changeStock(int delta) {
+        long newQuantity = (long) quantity + delta; // long: avoid int overflow on very large IN movements
+        if (newQuantity < 0) {
+            throw new InsufficientStockException(sku, -delta, quantity);
+        }
+        if (newQuantity > Integer.MAX_VALUE) {
+            throw new ConflictException("Stock for SKU " + sku + " would exceed the maximum allowed quantity");
+        }
+        quantity = (int) newQuantity;
     }
 
     public boolean isLowStock() {
