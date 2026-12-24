@@ -13,6 +13,7 @@ import io.github.atefsaleh.inventory.auth.dto.RegisterRequest;
 import io.github.atefsaleh.inventory.auth.dto.TokenResponse;
 import io.github.atefsaleh.inventory.auth.dto.UserResponse;
 import io.github.atefsaleh.inventory.common.exception.ConflictException;
+import io.github.atefsaleh.inventory.common.exception.ConstraintViolations;
 import io.github.atefsaleh.inventory.user.User;
 import io.github.atefsaleh.inventory.user.UserRepository;
 
@@ -46,7 +47,10 @@ public class AuthService {
             return UserResponse.from(saved);
         } catch (DataIntegrityViolationException e) {
             // Two requests registered the same email at the same moment; the UNIQUE constraint caught it.
-            throw new ConflictException("Email is already registered");
+            if (ConstraintViolations.isViolationOf(e, "uk_users_email")) {
+                throw new ConflictException("Email is already registered");
+            }
+            throw e;
         }
     }
 

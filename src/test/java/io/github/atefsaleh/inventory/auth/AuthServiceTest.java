@@ -8,8 +8,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.sql.SQLException;
 import java.util.Optional;
 
+import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -71,10 +73,22 @@ class AuthServiceTest {
     void registerRaceCaughtByUniqueConstraintThrowsConflict() {
         when(users.existsByEmail("alice@example.com")).thenReturn(false);
         when(passwordEncoder.encode(anyString())).thenReturn("bcrypt-hash");
-        when(users.saveAndFlush(any(User.class))).thenThrow(new DataIntegrityViolationException("uk_users_email"));
+        var dbError = new ConstraintViolationException("duplicate key", new SQLException(), "uk_users_email");
+        when(users.saveAndFlush(any(User.class))).thenThrow(new DataIntegrityViolationException("dup", dbError));
 
         assertThatThrownBy(() -> authService.register(new RegisterRequest("alice@example.com", "Password123!")))
                 .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void registerDoesNotHideOtherDatabaseErrorsAsConflict() {
+        when(users.existsByEmail("alice@example.com")).thenReturn(false);
+        when(passwordEncoder.encode(anyString())).thenReturn("bcrypt-hash");
+        var dbError = new ConstraintViolationException("other", new SQLException(), "some_other_constraint");
+        when(users.saveAndFlush(any(User.class))).thenThrow(new DataIntegrityViolationException("x", dbError));
+
+        assertThatThrownBy(() -> authService.register(new RegisterRequest("alice@example.com", "Password123!")))
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
