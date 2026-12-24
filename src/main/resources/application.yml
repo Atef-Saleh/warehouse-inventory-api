@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: warehouse-inventory-api
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    # Flyway owns the schema; Hibernate only checks that entities match it.
+    hibernate:
+      ddl-auto: validate
+    # Do not keep the DB session open during view rendering (avoids lazy-loading surprises).
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  mvc:
+    problemdetails:
+      # Spring MVC's own errors (404, 405, bad JSON...) become RFC 9457 ProblemDetail JSON.
+      enabled: true
+
+server:
+  error:
+    include-stacktrace: never
