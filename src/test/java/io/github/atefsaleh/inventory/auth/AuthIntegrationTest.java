@@ -65,6 +65,15 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
         }
 
         @Test
+        void passwordOver72BytesReturns400EvenWhenUnder72Characters() throws Exception {
+            // 40 Arabic letters = 40 characters but 80 bytes in UTF-8; BCrypt only accepts 72 bytes.
+            String longInBytes = "ب".repeat(40);
+            register(uniqueEmail(), longInBytes)
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors.password").value("must be at most 72 bytes in UTF-8"));
+        }
+
+        @Test
         void invalidInputReturns400WithFieldErrors() throws Exception {
             register("not-an-email", "short")
                     .andExpect(status().isBadRequest())
@@ -103,6 +112,16 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
             register(email, PASSWORD).andExpect(status().isCreated());
 
             login(email, "WrongPassword1!")
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.detail").value("Invalid email or password"));
+        }
+
+        @Test
+        void overlongPasswordReturns401NotServerError() throws Exception {
+            String email = uniqueEmail();
+            register(email, PASSWORD).andExpect(status().isCreated());
+
+            login(email, "x".repeat(200))
                     .andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.detail").value("Invalid email or password"));
         }
