@@ -13,6 +13,7 @@ import io.github.atefsaleh.inventory.common.exception.ConstraintViolations;
 import io.github.atefsaleh.inventory.common.exception.ResourceNotFoundException;
 import io.github.atefsaleh.inventory.common.web.PageResponse;
 import io.github.atefsaleh.inventory.common.web.SortValidator;
+import io.github.atefsaleh.inventory.product.dto.ProductFilter;
 import io.github.atefsaleh.inventory.product.dto.ProductRequest;
 import io.github.atefsaleh.inventory.product.dto.ProductResponse;
 import io.github.atefsaleh.inventory.warehouse.Warehouse;
@@ -33,10 +34,12 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<ProductResponse> list(Long userId, Long warehouseId, Pageable pageable) {
+    public PageResponse<ProductResponse> list(Long userId, Long warehouseId, ProductFilter filter, Pageable pageable) {
         SortValidator.validate(pageable, SORTABLE_FIELDS);
         warehouseService.getOwnedWarehouse(userId, warehouseId);
-        return PageResponse.from(products.findAllByWarehouseId(warehouseId, pageable), ProductResponse::from);
+        return PageResponse.from(
+                products.findAll(ProductSpecifications.matching(warehouseId, filter), pageable),
+                ProductResponse::from);
     }
 
     @Transactional(readOnly = true)

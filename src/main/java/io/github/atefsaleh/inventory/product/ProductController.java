@@ -13,6 +13,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -24,6 +25,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import io.github.atefsaleh.inventory.auth.CurrentUser;
 import io.github.atefsaleh.inventory.common.web.PageResponse;
+import io.github.atefsaleh.inventory.product.dto.ProductFilter;
 import io.github.atefsaleh.inventory.product.dto.ProductRequest;
 import io.github.atefsaleh.inventory.product.dto.ProductResponse;
 
@@ -37,10 +39,12 @@ public class ProductController {
         this.productService = productService;
     }
 
+    /** Filters come from query parameters, e.g. ?category=TOOLS&lowStock=true&minPrice=5&q=drill */
     @GetMapping
     public PageResponse<ProductResponse> list(@AuthenticationPrincipal Jwt jwt, @PathVariable Long warehouseId,
+            @Valid @ModelAttribute ProductFilter filter,
             @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
-        return productService.list(CurrentUser.id(jwt), warehouseId, pageable);
+        return productService.list(CurrentUser.id(jwt), warehouseId, filter, pageable);
     }
 
     @GetMapping("/{productId}")
