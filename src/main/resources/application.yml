@@ -18,6 +18,13 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+app:
+  jwt:
+    # Base64-encoded key of at least 256 bits. Generate one with: openssl rand -base64 32
+    secret: ${JWT_SECRET}
+    expiration: ${JWT_EXPIRATION:60m}
+    issuer: warehouse-inventory-api
+
 server:
   error:
     include-stacktrace: never
