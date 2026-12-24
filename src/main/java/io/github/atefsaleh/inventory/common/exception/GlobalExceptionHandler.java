@@ -114,7 +114,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         Map<String, String> errors = new LinkedHashMap<>();
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
-            errors.putIfAbsent(error.getField(), error.getDefaultMessage());
+            // Type conversion failures (e.g. ?category=WEAPONS) carry a message naming Java classes; hide it.
+            String message = error.isBindingFailure() ? "Invalid value" : error.getDefaultMessage();
+            errors.putIfAbsent(error.getField(), message);
         }
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Validation failed");
