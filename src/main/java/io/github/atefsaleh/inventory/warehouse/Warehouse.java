@@ -1,6 +1,7 @@
 package io.github.atefsaleh.inventory.warehouse;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -52,13 +53,13 @@ public class Warehouse {
 
     @PrePersist
     void onCreate() {
-        createdAt = Instant.now();
+        createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
         updatedAt = createdAt;
     }
 
     @PreUpdate
     void onUpdate() {
-        updatedAt = Instant.now();
+        updatedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
     public void update(String name, String location) {
@@ -68,10 +69,6 @@ public class Warehouse {
 
     public Long getId() {
         return id;
-    }
-
-    public User getOwner() {
-        return owner;
     }
 
     public String getName() {
