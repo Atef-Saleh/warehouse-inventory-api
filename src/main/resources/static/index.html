@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Warehouse Inventory</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <h1>Warehouse Inventory</h1>
+    <div id="session" hidden>
+        <span id="user-email"></span>
+        <button id="logout" class="link">Log out</button>
+    </div>
+</header>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<main>
+    <!-- Login / register -->
+    <section id="auth-view" class="card auth">
+        <h2>Sign in</h2>
+        <p class="muted">Log in, or create an account with the same form.</p>
+        <form id="auth-form" class="stack">
+            <label>Email
+                <input type="email" name="email" required autocomplete="username">
+            </label>
+            <label>Password <span class="muted">(at least 8 characters)</span>
+                <input type="password" name="password" required minlength="8" autocomplete="current-password">
+            </label>
+            <div class="row">
+                <button type="submit" data-action="login">Log in</button>
+                <button type="submit" data-action="register" class="secondary">Register</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Main app -->
+    <section id="app-view" class="layout" hidden>
+        <aside class="card">
+            <h2>Warehouses</h2>
+            <ul id="warehouse-list" class="list"></ul>
+            <form id="warehouse-form" class="stack">
+                <input name="name" placeholder="Name" required maxlength="100">
+                <input name="location" placeholder="Location (optional)" maxlength="200">
+                <button type="submit">Add warehouse</button>
+            </form>
+        </aside>
+
+        <div class="column">
+            <section class="card">
+                <div class="panel-head">
+                    <h2 id="products-title">Select a warehouse</h2>
+                    <button id="delete-warehouse" class="danger" hidden>Delete warehouse</button>
+                </div>
+
+                <div id="products-body" hidden>
+                    <form id="filter-form" class="filters">
+                        <input name="q" placeholder="Search name or SKU" maxlength="100">
+                        <select name="category">
+                            <option value="">All categories</option>
+                            <option>ELECTRONICS</option>
+                            <option>FOOD</option>
+                            <option>CLOTHING</option>
+                            <option>TOOLS</option>
+                            <option>OTHER</option>
+                        </select>
+                        <select name="lowStock">
+                            <option value="">Any stock level</option>
+                            <option value="true">Low stock</option>
+                            <option value="false">Not low</option>
+                        </select>
+                        <select name="sort">
+                            <option value="name,asc">Name A–Z</option>
+                            <option value="unitPrice,desc">Price high–low</option>
+                            <option value="unitPrice,asc">Price low–high</option>
+                            <option value="quantity,asc">Quantity low–high</option>
+                        </select>
+                        <button type="submit" class="secondary">Apply</button>
+                    </form>
+
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th class="num">Qty</th>
+                            <th class="num">Price</th>
+                        </tr>
+                        </thead>
+                        <tbody id="product-rows"></tbody>
+                    </table>
+                    <p id="no-products" class="muted" hidden>No products match.</p>
+
+                    <div class="pager">
+                        <button id="prev-page" class="secondary">Previous</button>
+                        <span id="page-info" class="muted"></span>
+                        <button id="next-page" class="secondary">Next</button>
+                    </div>
+
+                    <details>
+                        <summary>Add product</summary>
+                        <form id="product-form" class="grid">
+                            <label>SKU <input name="sku" required maxlength="50" pattern="[A-Za-z0-9_\-]+"></label>
+                            <label>Name <input name="name" required maxlength="150"></label>
+                            <label>Category
+                                <select name="category" required>
+                                    <option>ELECTRONICS</option>
+                                    <option>FOOD</option>
+                                    <option>CLOTHING</option>
+                                    <option selected>TOOLS</option>
+                                    <option>OTHER</option>
+                                </select>
+                            </label>
+                            <label>Min. quantity <input name="minQuantity" type="number" min="0" value="0" required></label>
+                            <label>Unit price <input name="unitPrice" type="number" min="0" step="0.01" required></label>
+                            <label class="wide">Description <input name="description" maxlength="2000"></label>
+                            <button type="submit">Add product</button>
+                        </form>
+                    </details>
+                </div>
+            </section>
+
+            <section id="stock-panel" class="card" hidden>
+                <div class="panel-head">
+                    <h2 id="stock-title"></h2>
+                    <button id="delete-product" class="danger">Delete product</button>
+                </div>
+                <p id="stock-summary"></p>
+
+                <form id="movement-form" class="row">
+                    <select name="type">
+                        <option value="IN">IN (receive)</option>
+                        <option value="OUT">OUT (ship)</option>
+                    </select>
+                    <input name="quantity" type="number" min="1" required placeholder="Quantity">
+                    <input name="note" placeholder="Note (optional)" maxlength="500">
+                    <button type="submit">Record movement</button>
+                </form>
+
+                <h3>History</h3>
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th class="num">Qty</th>
+                        <th class="num">Balance</th>
+                        <th>Note</th>
+                    </tr>
+                    </thead>
+                    <tbody id="history-rows"></tbody>
+                </table>
+                <p id="no-history" class="muted" hidden>No movements yet.</p>
+            </section>
+        </div>
+    </section>
+</main>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
