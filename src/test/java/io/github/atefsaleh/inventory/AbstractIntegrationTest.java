@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -50,6 +51,19 @@ public abstract class AbstractIntegrationTest {
                 .content("""
                         {"email": "%s", "password": "%s"}
                         """.formatted(email, password)));
+    }
+
+    /** Creates a warehouse for the given user and returns its ID. */
+    protected long createWarehouse(String token, String name) throws Exception {
+        String body = mockMvc.perform(post("/api/warehouses")
+                        .header(HttpHeaders.AUTHORIZATION, token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "%s", "location": "Amman"}
+                                """.formatted(name)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(body, "$.id")).longValue();
     }
 
     /** Registers a brand-new user and returns a valid "Bearer ..." header value. */
