@@ -27,6 +27,7 @@ Built with Java 21 and Spring Boot 4 as a backend portfolio project.
 | Database | PostgreSQL 18, Flyway migrations, Hibernate 7 |
 | Testing | JUnit 5, Mockito, Spring MockMvc, Testcontainers |
 | Docs | springdoc-openapi (Swagger UI) |
+| Web UI | Plain HTML, CSS and JavaScript (fetch API) |
 | DevOps | Docker (multi-stage build), Docker Compose, GitHub Actions |
 
 ## Run with Docker Compose
@@ -53,12 +54,24 @@ Start the database and the API:
 docker compose up -d --build
 ```
 
-- API: http://localhost:8080
+- Web interface: http://localhost:8080 (see below)
+- API: http://localhost:8080/api/...
 - Swagger UI: http://localhost:8080/swagger-ui.html (register, log in, click **Authorize**, then paste the token)
 
 Stop with `docker compose down`. The data stays in a Docker volume; add `-v` to delete it too.
 
 To run the app from your IDE instead, start only the database with `docker compose up -d postgres`. Then run `WarehouseInventoryApiApplication` with the variables from `.env` set in your environment.
+
+## Web interface
+
+A basic UI at http://localhost:8080, written in plain HTML, CSS and JavaScript with no framework or build step. The same Spring Boot app serves it from [`src/main/resources/static`](src/main/resources/static), and it only calls the public REST API.
+
+- Register or log in.
+- Create, select and delete warehouses.
+- Search, filter, sort and page through products; add or delete products.
+- Record IN/OUT movements and see the stock history.
+
+API data is inserted into the page with `textContent`, never `innerHTML`, so stored text can't inject scripts (XSS). The token is kept in `sessionStorage` and removed when the tab closes.
 
 ## Example requests
 
@@ -193,7 +206,7 @@ Tests need Docker running: integration tests start a real PostgreSQL with Testco
 mvnw.cmd verify        # Windows cmd / PowerShell
 ```
 
-The suite has 76 tests:
+The suite has 79 tests:
 - **Unit tests** (Mockito) for the services and the stock rule.
 - **Integration tests** (MockMvc, real security, real database) for every endpoint, including:
   - one user cannot read, change or delete another user's warehouses, products or stock;
