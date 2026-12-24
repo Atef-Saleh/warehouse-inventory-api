@@ -1,0 +1,10 @@
+# Keep secrets and build output out of the Docker build context
+.env
+*.env
+.git
+.github
+target
+.idea
+.vscode
+*.iml
+*.log

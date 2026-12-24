@@ -21,5 +21,23 @@ services:
       retries: 10
       start_period: 10s
 
+  app:
+    build: .
+    container_name: inventory-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        # Wait for the healthcheck, not just for the container to start.
+        condition: service_healthy
+    environment:
+      # Inside the Compose network the database host is the service name "postgres".
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-60m}
+    ports:
+      - "8080:8080"
+
 volumes:
   postgres-data:
